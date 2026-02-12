@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IPT101 Prelim Quiz</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f0f7ff; /* Soft eye-care blue */
+      color: #2c3e50;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      padding-bottom: 40px;
+    }
+    .container {
+      max-width: 900px;
+    }
+    .screen { display: none; }
+    .start-screen {
+      display: block;
+      text-align: center;
+      margin-top: 60px;
+    }
+    .btn-primary {
+      background-color: #3a86ff;
+      border-color: #3a86ff;
+      padding: 12px 32px;
+      font-size: 1.2rem;
+      border-radius: 50px;
+    }
+    .btn-success {
+      background-color: #06d6a0;
+      border-color: #06d6a0;
+      padding: 10px 28px;
+      font-size: 1.1rem;
+      border-radius: 50px;
+    }
+    .question-card {
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .question-text {
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #1e3a8a;
+    }
+    .form-check {
+      margin: 8px 0;
+    }
+    .form-check-input {
+      margin-right: 10px;
+    }
+    .correct { 
+      color: #2a9d8f; 
+      font-weight: bold; 
+    }
+    .wrong { 
+      color: #e63946; 
+      text-decoration: line-through; 
+    }
+    .explanation {
+      background-color: #eef9ff;
+      padding: 12px;
+      border-left: 4px solid #3a86ff;
+      margin-top: 10px;
+      font-size: 0.95em;
+      border-radius: 0 6px 6px 0;
+      color: #2c3e50;
+    }
+    h1 {
+      text-align: center;
+      color: #1e3a8a;
+      margin: 25px 0;
+    }
+    #submitBtn {
+      display: block;
+      margin: 30px auto 20px;
+    }
+    #finalScore {
+      text-align: center;
+      font-size: 1.5rem;
+      margin: 25px 0;
+      color: #1e3a8a;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Start Screen -->
+  <div class="start-screen" id="startScreen">
+    <h1>IPT101 Prelim Exam Quiz</h1>
+    <p class="text-muted">50 Questions • Based on Modules 1–4 • Self-Assessment Mode</p>
+    <button id="startBtn" class="btn btn-primary">Start Quiz</button>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div class="screen" id="quizScreen">
+    <h1>Answer All Questions</h1>
+    <div id="quizContainer"></div>
+    <button type="button" id="submitBtn" class="btn btn-success">Submit Answers</button>
+  </div>
+
+  <!-- Results Screen -->
+  <div class="screen" id="resultsScreen">
+    <h1>Quiz Completed!</h1>
+    <div id="finalScore">Your Score: 0/50</div>
+    <div id="resultsDetail"></div>
+    <div class="text-center mt-4">
+      <button id="restartBtn" class="btn btn-primary">Restart Quiz</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- ENHANCED QUESTIONS BASED ON YOUR REVIEWER ---
+const questions = [
+  {
+    q: "Java is best described as which type of programming language?",
+    a: [
+      "A low-level procedural language used for hardware control",
+      "A high-level, object-oriented programming language designed for portability and security",
+      "A markup language used to structure web pages like HTML",
+      "A scripting language primarily used for automation"
+    ],
+    correct: 1,
+    explain: "Why is Java object-oriented? Because it organizes code around objects and classes, allowing real-world modeling through encapsulation, inheritance, and polymorphism."
+  },
+  {
+    q: "Who was the original creator of the Java programming language?",
+    a: [
+      "Bill Gates, founder of Microsoft",
+      "Steve Jobs, co-founder of Apple",
+      "James Gosling, while working at Sun Microsystems",
+      "Linus Torvalds, creator of Linux"
+    ],
+    correct: 2,
+    explain: "Why James Gosling? He led the team that developed Java in the early 1990s at Sun Microsystems, initially for interactive television, but it evolved into a general-purpose language."
+  },
+  {
+    q: "Which company originally developed and released Java in 1995?",
+    a: [
+      "Microsoft Corporation",
+      "Apple Inc.",
+      "Oracle Corporation",
+      "Sun Microsystems"
+    ],
+    correct: 3,
+    explain: "Why Sun Microsystems? They created and launched Java in 1995. Oracle acquired Sun in 2010 and now maintains Java."
+  },
+  {
+    q: "What does the acronym JDK stand for in Java development?",
+    a: [
+      "Java Development Kit – a software package containing tools to compile and run Java programs",
+      "Java Descriptive Kernel – a theoretical concept in OS design",
+      "Java Data Keeper – a database management tool",
+      "Java Default Kit – a starter template for beginners"
+    ],
+    correct: 0,
+    explain: "Why 'Development'? The JDK includes the compiler (javac), debugger, and other tools needed to develop Java applications from source code."
+  },
+  {
+    q: "Which component is responsible for executing Java bytecode on any operating system?",
+    a: [
+      "Java Runtime Environment (JRE)",
+      "Java Development Kit (JDK)",
+      "Java Virtual Machine (JVM)",
+      "Integrated Development Environment (IDE)"
+    ],
+    correct: 2,
+    explain: "Why JVM? It interprets compiled .class files and runs them, enabling Java’s 'Write Once, Run Anywhere' capability across platforms."
+  },
+  {
+    q: "Which Java edition is intended for developing desktop and simple standalone applications?",
+    a: [
+      "Java EE (Enterprise Edition) – for large-scale server applications",
+      "Java ME (Micro Edition) – for embedded and mobile devices",
+      "Java SE (Standard Edition) – for general-purpose programming",
+      "Java FX – a GUI library, not an edition"
+    ],
+    correct: 2,
+    explain: "Why Java SE? It provides the core libraries and APIs for basic applications, making it the foundation for learning and standard development."
+  },
+  {
+    q: "What is the correct file extension for a Java source code file?",
+    a: [
+      ".class – the compiled bytecode file",
+      ".java – the human-readable source code file",
+      ".jar – a compressed archive of multiple .class files",
+      ".exe – an executable file for Windows"
+    ],
+    correct: 1,
+    explain: "Why .java? You write your code in .java files. The compiler (javac) converts them into .class files that the JVM can execute."
+  },
+  {
+    q: "Which command correctly compiles a Java program named Hello.java?",
+    a: [
+      "java Hello.java – this tries to run, not compile",
+      "javac Hello – missing the .java extension",
+      "javac Hello.java – correct compilation command",
+      "compile Hello.java – not a valid Java command"
+    ],
+    correct: 2,
+    explain: "Why 'javac Hello.java'? The 'javac' tool reads .java files and produces .class files. Without .java, it won’t find the source."
+  },
+  {
+    q: "After successful compilation, which command runs the Java program?",
+    a: [
+      "run Hello – not a standard command",
+      "java Hello – correct; runs the Hello.class file",
+      "javac Hello – this recompiles, doesn’t run",
+      "execute Hello – invalid in Java"
+    ],
+    correct: 1,
+    explain: "Why 'java Hello'? The 'java' command launches the JVM and loads the Hello.class file (you omit the .class extension)."
+  },
+  {
+    q: "Which of the following is NOT a feature of the Java programming language?",
+    a: [
+      "Object-Oriented – supports classes and objects",
+      "Platform Independent – runs on any system with JVM",
+      "Secure – has built-in security features like sandboxing",
+      "Platform Dependent – requires different code for each OS"
+    ],
+    correct: 3,
+    explain: "Why not platform dependent? Java is famous for being platform independent due to the JVM—write once, run anywhere!"
+  },
+  {
+    q: "In Java, what is a variable?",
+    a: [
+      "A fixed value that never changes during execution",
+      "A named storage location in memory that holds data which can be modified",
+      "A type of loop used for repetition",
+      "A special method that starts program execution"
+    ],
+    correct: 1,
+    explain: "Why 'named storage'? Variables store data like numbers or text, and their values can change as the program runs."
+  },
+  {
+    q: "Which primitive data type is most commonly used to store whole numbers like age or count?",
+    a: [
+      "float – for decimal numbers with less precision",
+      "double – for high-precision decimal numbers",
+      "int – for 32-bit signed integers (most common for counts)",
+      "char – for single characters"
+    ],
+    correct: 2,
+    explain: "Why int? It’s efficient, widely supported, and perfect for values like age, score, or loop counters."
+  },
+  {
+    q: "Which of the following is a primitive data type in Java?",
+    a: [
+      "String – a class for text sequences",
+      "Scanner – a utility class for input",
+      "int – a basic numeric type built into the language",
+      "System – a final class providing system operations"
+    ],
+    correct: 2,
+    explain: "Why int? Java has 8 primitive types (byte, short, int, long, float, double, char, boolean). String is a reference type."
+  },
+  {
+    q: "Which of the following is NOT a primitive data type in Java?",
+    a: [
+      "boolean – stores true or false",
+      "char – stores a single Unicode character",
+      "double – stores 64-bit floating-point numbers",
+      "string – note the lowercase spelling"
+    ],
+    correct: 3,
+    explain: "Why 'string'? Java uses 'String' (capital S) as a class. Lowercase 'string' is invalid and not a primitive type."
+  },
+  {
+    q: "How do you correctly declare a long integer literal in Java?",
+    a: [
+      "long x = 100; – treated as int, may cause overflow",
+      "long x = 100L; – correct; L suffix denotes long",
+      "long x = 100l; – works but hard to read (lowercase L looks like 1)",
+      "long x = '100'; – invalid; quotes are for characters"
+    ],
+    correct: 1,
+    explain: "Why add 'L'? Without it, 100 is an int. For large numbers, use 'L' to ensure it’s treated as a long."
+  },
+  {
+    q: "What is the default value of an int instance variable in a Java class?",
+    a: [
+      "null – only for object references",
+      "0 – numeric primitives default to zero",
+      "1 – no, defaults are neutral values",
+      "undefined – local variables have no default"
+    ],
+    correct: 1,
+    explain: "Why 0? Instance variables get automatic default values: numbers → 0, boolean → false, objects → null."
+  },
+  {
+    q: "Which keyword makes a variable shared among all instances of a class?",
+    a: [
+      "final – makes a variable constant",
+      "public – controls access, not sharing",
+      "static – belongs to the class, not individual objects",
+      "this – refers to the current object"
+    ],
+    correct: 2,
+    explain: "Why static? A static variable is stored once per class, so all objects share the same copy."
+  },
+  {
+    q: "Which data type in Java can only hold the values true or false?",
+    a: [
+      "int – holds whole numbers",
+      "char – holds single characters",
+      "boolean – designed exclusively for logical true/false values",
+      "String – holds sequences of characters"
+    ],
+    correct: 2,
+    explain: "Why boolean? It’s used in conditions (if, while) to control program flow based on logic."
+  },
+  {
+    q: "Which data type should you use to store a single character like 'A' or '$'?",
+    a: [
+      "String – for multiple characters",
+      "char – for exactly one Unicode character",
+      "int – for numbers, not symbols",
+      "boolean – for true/false only"
+    ],
+    correct: 1,
+    explain: "Why char? It holds one character enclosed in single quotes: 'A', '7', or '@'."
+  },
+  {
+    q: "By default, which data type does Java use for decimal literals like 3.14?",
+    a: [
+      "float – requires 'f' suffix",
+      "double – the default for floating-point numbers",
+      "int – for whole numbers only",
+      "long – for large integers"
+    ],
+    correct: 1,
+    explain: "Why double? Java treats decimals as double unless you add 'f' to make them float."
+  },
+  {
+    q: "What is the correct signature for the main method, the entry point of every Java application?",
+    a: [
+      "public static void main(String[] args) – required by the JVM",
+      "start() – used in some frameworks, not standard Java",
+      "init() – used in applets, now obsolete",
+      "run() – part of the Runnable interface"
+    ],
+    correct: 0,
+    explain: "Why this signature? The JVM looks for this exact method to begin program execution."
+  },
+  {
+    q: "Which control statement executes a block of code only if a condition evaluates to true?",
+    a: [
+      "for – a looping construct",
+      "while – another loop",
+      "if – the basic decision-making statement",
+      "switch – compares a value against multiple cases"
+    ],
+    correct: 2,
+    explain: "Why if? It’s the simplest way to make decisions: if (condition) { do something; }"
+  },
+  {
+    q: "Which loop guarantees that its body will execute at least once, even if the condition is initially false?",
+    a: [
+      "for loop – checks condition before first iteration",
+      "while loop – checks condition before first iteration",
+      "do-while loop – checks condition after the first iteration",
+      "foreach loop – used for collections, checks before"
+    ],
+    correct: 2,
+    explain: "Why do-while? The condition is tested at the end, so the loop body always runs once."
+  },
+  {
+    q: "What is the effect of the 'break' statement inside a loop?",
+    a: [
+      "Skips the rest of the current iteration and continues to the next",
+      "Immediately exits the entire loop",
+      "Pauses program execution indefinitely",
+      "Restarts the loop from the beginning"
+    ],
+    correct: 1,
+    explain: "Why exit? 'break' terminates the nearest enclosing loop or switch statement immediately."
+  },
+  {
+    q: "In a switch statement, which keyword handles cases not explicitly listed?",
+    a: [
+      "else – used in if statements, not switch",
+      "catch – used in exception handling",
+      "default – acts like 'else' for unmatched cases",
+      "finally – always runs after try-catch"
+    ],
+    correct: 2,
+    explain: "Why default? It provides a fallback option when none of the case values match the switch expression."
+  },
+  {
+    q: "In object-oriented programming, what is a class in Java?",
+    a: [
+      "A running instance of a program",
+      "A blueprint or template that defines the properties and behaviors of objects",
+      "A primitive data type like int or char",
+      "A looping structure for repeated actions"
+    ],
+    correct: 1,
+    explain: "Why blueprint? A class defines fields (data) and methods (actions). Objects are created from it using 'new'."
+  },
+  {
+    q: "What is an object in Java?",
+    a: [
+      "A reserved keyword in the language",
+      "An instance of a class that occupies memory and has state and behavior",
+      "A type of loop used for iteration",
+      "The filename of a Java program"
+    ],
+    correct: 1,
+    explain: "Why instance? When you write 'Car myCar = new Car();', 'myCar' is an object—an actual example of the Car class."
+  },
+  {
+    q: "Which OOP principle focuses on hiding internal implementation details and exposing only essential features?",
+    a: [
+      "Encapsulation – bundling data and methods",
+      "Inheritance – reusing parent class code",
+      "Polymorphism – one interface, multiple forms",
+      "Abstraction – simplifying complex reality by modeling classes appropriate to the problem"
+    ],
+    correct: 3,
+    explain: "Why abstraction? It lets you use high-level interfaces (like 'draw()') without knowing the low-level details."
+  },
+  {
+    q: "Which OOP concept involves bundling data (fields) and methods (functions) that operate on that data within a single unit?",
+    a: [
+      "Abstraction – about simplification",
+      "Encapsulation – achieved by using private fields and public methods",
+      "Inheritance – about hierarchy",
+      "Polymorphism – about flexibility"
+    ],
+    correct: 1,
+    explain: "Why encapsulation? It protects data integrity by preventing direct access—users interact via controlled methods."
+  },
+  {
+    q: "Which OOP feature allows a new class to inherit fields and methods from an existing class?",
+    a: [
+      "Polymorphism – enables method overriding",
+      "Abstraction – hides complexity",
+      "Inheritance – promotes code reuse and hierarchical classification",
+      "Encapsulation – secures data"
+    ],
+    correct: 2,
+    explain: "Why inheritance? A subclass automatically gets the non-private members of its superclass, reducing redundancy."
+  },
+  {
+    q: "Which OOP principle means 'one interface, multiple implementations'—allowing objects of different types to be treated uniformly?",
+    a: [
+      "Inheritance – creates parent-child relationships",
+      "Polymorphism – enables methods to behave differently based on the object",
+      "Abstraction – hides details",
+      "Encapsulation – bundles data and methods"
+    ],
+    correct: 1,
+    explain: "Why polymorphism? You can call animal.speak(), and a Dog barks while a Cat meows—same method, different behavior."
+  },
+  {
+    q: "Which of the following is NOT one of the four core principles of Object-Oriented Programming?",
+    a: [
+      "Abstraction",
+      "Encapsulation",
+      "Inheritance",
+      "Memory management"
+    ],
+    correct: 3,
+    explain: "Why memory management? While Java handles it via garbage collection, it’s not a foundational OOP concept like the other three."
+  },
+  {
+    q: "In a Java class, what does the 'this' keyword refer to?",
+    a: [
+      "The parent (super) class",
+      "The current instance of the class in which it appears",
+      "A static variable shared by all objects",
+      "The Java Virtual Machine"
+    ],
+    correct: 1,
+    explain: "Why current object? 'this.name' accesses the instance variable 'name' of the specific object calling the method."
+  },
+  {
+    q: "What does the 'super' keyword refer to in Java?",
+    a: [
+      "The current class",
+      "The child class",
+      "The immediate parent class",
+      "The main method"
+    ],
+    correct: 2,
+    explain: "Why parent class? 'super()' calls the parent constructor; 'super.method()' invokes the parent’s version of a method."
+  },
+  {
+    q: "How do you correctly create an object of a class named 'Car' in Java?",
+    a: [
+      "Car c = Car(); – missing 'new'",
+      "Car c = new Car; – missing parentheses",
+      "Car c = new Car(); – correct syntax",
+      "new Car c(); – invalid order"
+    ],
+    correct: 2,
+    explain: "Why 'new Car()'? The 'new' operator allocates memory and calls the constructor to initialize the object."
+  },
+  {
+    q: "Which loop is most appropriate when you know exactly how many times the loop should repeat (e.g., 1 to 10)?",
+    a: [
+      "while – when condition is unknown",
+      "do-while – when at least one execution is needed",
+      "for – ideal for counting with known bounds",
+      "switch – not a loop"
+    ],
+    correct: 2,
+    explain: "Why for loop? It combines initialization, condition, and update in one line: for(int i=1; i<=10; i++)"
+  },
+  {
+    q: "What is the output of this code: for(int i=1; i<=3; i++) System.out.print(i); ?",
+    a: [
+      "123 – prints numbers without spaces",
+      "1 2 3 – would require println or added spaces",
+      "321 – loop increments, not decrements",
+      "Error – syntax is correct"
+    ],
+    correct: 0,
+    explain: "Why 123? System.out.print() outputs without newline or space, so 1, 2, 3 appear together."
+  },
+  {
+    q: "Which statement about local variables in Java is TRUE?",
+    a: [
+      "They are automatically initialized to default values",
+      "They must be explicitly initialized before use",
+      "They are shared across all methods in a class",
+      "They are declared outside of any class"
+    ],
+    correct: 1,
+    explain: "Why initialize? Local variables (inside methods) have no default value—you must assign one before reading."
+  },
+  {
+    q: "How many bits does the 'int' data type use to store values in Java?",
+    a: [
+      "8-bit – that’s byte",
+      "16-bit – that’s short",
+      "32-bit – standard for int",
+      "64-bit – that’s long"
+    ],
+    correct: 2,
+    explain: "Why 32-bit? An int ranges from -2,147,483,648 to 2,147,483,647—sufficient for most integer needs."
+  },
+  {
+    q: "Which integer data type in Java has the largest range of values?",
+    a: [
+      "byte – smallest range",
+      "short – larger than byte",
+      "int – larger than short",
+      "long – 64-bit, largest integer type"
+    ],
+    correct: 3,
+    explain: "Why long? It can store values up to 9 quintillion, useful for IDs, timestamps, or large counts."
+  },
+  {
+    q: "How do you correctly write a float literal in Java?",
+    a: [
+      "95.5 – interpreted as double",
+      "95.5f – correct; 'f' denotes float",
+      "95.5d – explicitly double",
+      "95.5F – also valid (uppercase F)"
+    ],
+    correct: 1,
+    explain: "Why 'f'? Without it, decimals are double. Adding 'f' or 'F' makes it a 32-bit float."
+  },
+  {
+    q: "What is the default value of a boolean instance variable in Java?",
+    a: [
+      "true – no, default is neutral",
+      "false – yes, the safe default",
+      "null – only for objects",
+      "0 – for numeric types"
+    ],
+    correct: 1,
+    explain: "Why false? Instance variables get defaults: boolean → false, ensuring predictable initial state."
+  },
+  {
+    q: "Which keyword is used in Java to declare a constant (a value that cannot change)?",
+    a: [
+      "static – for class-level variables",
+      "final – makes a variable unchangeable after assignment",
+      "const – exists in C++, not Java",
+      "readonly – used in C#, not Java"
+    ],
+    correct: 1,
+    explain: "Why final? 'final int MAX = 100;' means MAX can’t be reassigned. Java doesn’t use 'const'."
+  },
+  {
+    q: "What happens in a switch statement if you omit the 'break' keyword in a case block?",
+    a: [
+      "Compilation fails with an error",
+      "The case is skipped entirely",
+      "Execution 'falls through' to the next case",
+      "The program terminates immediately"
+    ],
+    correct: 2,
+    explain: "Why fall through? Without break, the program continues executing subsequent cases—often a bug!"
+  },
+  {
+    q: "Is Java case-sensitive when it comes to identifiers like variable names?",
+    a: [
+      "Yes – 'age' and 'Age' are different variables",
+      "No – keywords are case-insensitive",
+      "Only for file names",
+      "No – Java ignores case everywhere"
+    ],
+    correct: 0,
+    explain: "Why yes? Java treats 'studentName' and 'StudentName' as distinct. Always match case exactly."
+  },
+  {
+    q: "What does the 'void' keyword indicate when used in a method declaration?",
+    a: [
+      "The method returns an integer value",
+      "The method does not return any value",
+      "The method takes no parameters",
+      "The method is private to the class"
+    ],
+    correct: 1,
+    explain: "Why no return? 'void' means the method performs an action (like printing) but gives back nothing."
+  },
+  {
+    q: "Which class is commonly used to read user input from the console in beginner Java programs?",
+    a: [
+      "BufferedReader – more advanced, requires exception handling",
+      "Scanner – simple and beginner-friendly for reading tokens",
+      "System.in – a stream, not a reader",
+      "InputReader – not a standard Java class"
+    ],
+    correct: 1,
+    explain: "Why Scanner? It’s easy: Scanner sc = new Scanner(System.in); int n = sc.nextInt();"
+  },
+  {
+    q: "According to the IPT101 reviewer, what is the latest version of Java mentioned?",
+    a: [
+      "Java 17 – an LTS version",
+      "Java 21 – another LTS version",
+      "Java 23 – the version cited in the handout",
+      "Java 25 – not yet released at the time of the reviewer"
+    ],
+    correct: 2,
+    explain: "Why Java 23? The reviewer explicitly states: 'Latest Java Version: Java SE 23'."
+  },
+  {
+    q: "Which of the following contributes to Java’s reputation as a secure programming language?",
+    a: [
+      "Absence of pointer arithmetic (unlike C/C++)",
+      "Bytecode verifier that checks code before execution",
+      "Security manager for runtime permissions",
+      "All of the above"
+    ],
+    correct: 3,
+    explain: "Why all? Java avoids unsafe memory access, verifies bytecode, and enforces security policies—making it robust against exploits."
+  },
+  {
+    q: "What does multithreading in Java allow a program to do?",
+    a: [
+      "Run multiple separate programs simultaneously",
+      "Execute multiple tasks concurrently within a single program",
+      "Use multiple CPU cores exclusively",
+      "Compile code faster"
+    ],
+    correct: 1,
+    explain: "Why multiple tasks? Threads enable concurrency—e.g., downloading a file while keeping the UI responsive."
+  }
+];
+
+// DOM Elements
+const startScreen = document.getElementById('startScreen');
+const quizScreen = document.getElementById('quizScreen');
+const resultsScreen = document.getElementById('resultsScreen');
+const quizContainer = document.getElementById('quizContainer');
+const submitBtn = document.getElementById('submitBtn');
+const finalScoreEl = document.getElementById('finalScore');
+const resultsDetail = document.getElementById('resultsDetail');
+
+// Render all questions
+function renderQuiz() {
+  let html = '';
+  questions.forEach((q, i) => {
+    html += `
+      <div class="question-card">
+        <div class="question-text">${i + 1}. ${q.q}</div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="q${i}" value="0" id="q${i}a">
+          <label class="form-check-label" for="q${i}a">A. ${q.a[0]}</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="q${i}" value="1" id="q${i}b">
+          <label class="form-check-label" for="q${i}b">B. ${q.a[1]}</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="q${i}" value="2" id="q${i}c">
+          <label class="form-check-label" for="q${i}c">C. ${q.a[2]}</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="q${i}" value="3" id="q${i}d">
+          <label class="form-check-label" for="q${i}d">D. ${q.a[3]}</label>
+        </div>
+      </div>
+    `;
+  });
+  quizContainer.innerHTML = html;
+}
+
+// Submit answers
+submitBtn.addEventListener('click', () => {
+  let score = 0;
+  let resultsHTML = '';
+
+  questions.forEach((q, i) => {
+    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+    const userAns = selected ? parseInt(selected.value) : null;
+    const isCorrect = (userAns === q.correct);
+    
+    if (isCorrect) score++;
+
+    resultsHTML += `<div class="question-card"><div class="question-text">${i + 1}. ${q.q}</div>`;
+    
+    if (userAns !== null && !isCorrect) {
+      const userChoice = String.fromCharCode(65 + userAns);
+      resultsHTML += `<div class="wrong">Your answer: ${userChoice}. ${q.a[userAns]}</div>`;
+    }
+    
+    const correctChoice = String.fromCharCode(65 + q.correct);
+    resultsHTML += `
+      <div class="correct">Correct answer: ${correctChoice}. ${q.a[q.correct]}</div>
+      <div class="explanation">💡 Why is this correct? ${q.explain}</div>
+    </div>`;
+  });
+
+  finalScoreEl.textContent = `Your Score: ${score}/50`;
+  resultsDetail.innerHTML = resultsHTML;
+  
+  quizScreen.style.display = 'none';
+  resultsScreen.style.display = 'block';
+});
+
+// Navigation
+document.getElementById('startBtn').addEventListener('click', () => {
+  startScreen.style.display = 'none';
+  quizScreen.style.display = 'block';
+  renderQuiz();
+});
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  resultsScreen.style.display = 'none';
+  startScreen.style.display = 'block';
+});
+
+</script>
+
+</body>
+</html>
